@@ -1,0 +1,54 @@
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    container_name: omnistock-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: omnistock
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: omni_local_2026
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./database/init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
+      - ./database/reservation-migration.sql:/docker-entrypoint-initdb.d/02-reservation-migration.sql:ro
+      - ./database/checkout-migration.sql:/docker-entrypoint-initdb.d/03-checkout-migration.sql:ro
+      - ./database/seed.sql:/docker-entrypoint-initdb.d/04-seed.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d omnistock"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  api:
+    build: .
+    restart: unless-stopped
+    expose:
+      - "3000"
+    environment:
+      PORT: 3000
+      NODE_ENV: production
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_NAME: omnistock
+      DB_USER: postgres
+      DB_PASSWORD: omni_local_2026
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  nginx:
+    image: nginx:alpine
+    container_name: omnistock-proxy
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      - api
+    restart: unless-stopped
+
+volumes:
+  postgres_data:

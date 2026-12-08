@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#101b2d">
+  <title>OmniStock — Operations</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <aside class="sidebar">
+    <a class="brand" href="/" aria-label="OmniStock home">
+      <span class="brand-mark"><span></span><span></span><span></span><span></span></span>
+      <span>omni<span class="brand-light">stock</span></span>
+    </a>
+
+    <div class="workspace-label">WORKSPACE</div>
+    <nav class="primary-nav" aria-label="Primary navigation">
+      <a class="nav-link active" href="#overview" data-section="overview">
+        <span class="nav-icon">▦</span><span>Overview</span>
+      </a>
+      <a class="nav-link" href="#inventory" data-section="inventory">
+        <span class="nav-icon">▤</span><span>Inventory</span>
+      </a>
+      <a class="nav-link" href="#reservations" data-section="reservations">
+        <span class="nav-icon">◷</span><span>Reservations</span>
+      </a>
+    </nav>
+
+    <div class="sidebar-bottom">
+      <div class="environment-card">
+        <span class="environment-indicator"></span>
+        <div><strong>Local environment</strong><small>Development workspace</small></div>
+      </div>
+      <div class="sidebar-foot">OMNISTOCK <span>·</span> INVENTORY OPERATIONS</div>
+    </div>
+  </aside>
+
+  <main class="main-content">
+    <header class="topbar">
+      <div class="breadcrumb"><span>Workspace</span><span class="crumb-separator">/</span><strong id="pageCrumb">Overview</strong></div>
+      <div class="topbar-right">
+        <div class="system-pill" id="systemPill"><span class="status-dot" id="statusDot"></span><span id="connectionStatus">Checking system</span></div>
+        <div class="avatar" aria-label="Operations workspace">OS</div>
+      </div>
+    </header>
+
+    <div class="page-wrap">
+      <section class="page-heading" id="overview">
+        <div>
+          <div class="eyebrow">OPERATIONS CENTER <span class="eyebrow-line"></span></div>
+          <h1>Inventory overview</h1>
+          <p class="page-description">A live view of stock availability and fulfillment activity across your network.</p>
+        </div>
+        <div class="heading-actions">
+          <span class="updated-label">LIVE DATA</span>
+          <button class="button button-secondary" type="button" onclick="refreshAll()"><span class="button-icon">↻</span> Refresh data</button>
+        </div>
+      </section>
+
+      <section class="metrics-grid" aria-label="Inventory metrics">
+        <article class="metric-card">
+          <div class="metric-top"><span class="metric-label">PRODUCTS</span><span class="metric-icon icon-violet">▦</span></div>
+          <div class="metric-value" id="productsCount">—</div>
+          <div class="metric-foot">Active product catalogue</div>
+        </article>
+        <article class="metric-card">
+          <div class="metric-top"><span class="metric-label">AVAILABLE UNITS</span><span class="metric-icon icon-blue">▤</span></div>
+          <div class="metric-value" id="availableStock">—</div>
+          <div class="metric-foot">After reservations and safety stock</div>
+        </article>
+        <article class="metric-card">
+          <div class="metric-top"><span class="metric-label">ACTIVE HOLDS</span><span class="metric-icon icon-amber">◷</span></div>
+          <div class="metric-value" id="reservationCount">—</div>
+          <div class="metric-foot">Awaiting confirmation</div>
+        </article>
+        <article class="metric-card">
+          <div class="metric-top"><span class="metric-label">CONFIRMED</span><span class="metric-icon icon-green">✓</span></div>
+          <div class="metric-value" id="ordersCount">—</div>
+          <div class="metric-foot">Successfully committed reservations</div>
+        </article>
+      </section>
+
+      <section class="status-strip">
+        <div class="status-strip-main">
+          <span class="status-symbol">⌁</span>
+          <div><strong>Platform connectivity</strong><p id="healthResult">Checking API and database connectivity…</p></div>
+        </div>
+        <button class="text-button" type="button" onclick="checkHealth()">Run check <span>→</span></button>
+      </section>
+
+      <section class="content-section" id="inventory">
+        <div class="section-heading">
+          <div><div class="section-kicker">STOCK CONTROL</div><h2>Inventory by location</h2><p>Monitor stock position across warehouses and retail stores.</p></div>
+          <button class="button button-secondary" type="button" onclick="loadInventory()">↻ <span>Refresh</span></button>
+        </div>
+        <div class="data-card">
+          <div class="table-toolbar">
+            <div class="table-title">Stock position <span class="table-count" id="inventoryCount">Live</span></div>
+            <div class="table-note">Available = Total − Reserved − Sold − Safety</div>
+          </div>
+          <div class="table-scroll">
+            <table class="data-table inventory-table">
+              <thead><tr><th>PRODUCT</th><th>SKU</th><th>FULFILLMENT NODE</th><th class="numeric">TOTAL</th><th class="numeric">RESERVED</th><th class="numeric">SOLD</th><th class="numeric">SAFETY</th><th class="numeric">AVAILABLE</th></tr></thead>
+              <tbody id="inventoryTableBody"><tr><td colspan="8" class="table-state">Loading inventory…</td></tr></tbody>
+            </table>
+          </div>
+          <div class="table-footer"><span id="inventoryMessage">Inventory data is loading</span><span>Stock levels update after each reservation action</span></div>
+        </div>
+      </section>
+
+      <section class="content-section reservation-section" id="reservations">
+        <div class="section-heading">
+          <div><div class="section-kicker">FULFILLMENT WORKFLOW</div><h2>Reservations</h2><p>Create temporary stock holds and manage their lifecycle.</p></div>
+          <button class="button button-secondary" type="button" onclick="loadReservations()">↻ <span>Refresh</span></button>
+        </div>
+
+        <div class="reservation-layout">
+          <div class="data-card create-card">
+            <div class="card-heading"><div class="form-icon">＋</div><div><h3>New reservation</h3><p>Hold available inventory for an order.</p></div></div>
+            <form id="reservationForm">
+              <div class="field-group">
+                <label for="reservationProduct">Product</label>
+                <select id="reservationProduct" required><option value="">Loading products…</option></select>
+              </div>
+              <div class="field-group">
+                <label for="reservationQuantity">Quantity</label>
+                <input type="number" id="reservationQuantity" min="1" step="1" value="1" required>
+                <small>Enter the number of units to reserve.</small>
+              </div>
+              <button class="button button-primary reserve-submit" id="reserveButton" type="submit">Reserve inventory <span>→</span></button>
+              <p class="form-message" id="reservationMessage" role="status"></p>
+            </form>
+            <div class="hold-note"><span>i</span><p>Reservations are held for <strong>5 minutes</strong>. Confirm before expiry to commit the stock.</p></div>
+          </div>
+
+          <div class="data-card history-card">
+            <div class="table-toolbar">
+              <div><div class="table-title">Reservation activity</div><div class="table-subtitle">Latest reservation requests and their current state.</div></div>
+              <span class="table-count" id="reservationHistoryMessage">Loading…</span>
+            </div>
+            <div class="table-scroll">
+              <table class="data-table reservation-table">
+                <thead><tr><th>REFERENCE</th><th>PRODUCT</th><th class="numeric">QTY</th><th>FULFILLMENT</th><th>STATUS</th><th>EXPIRES</th><th>ACTIONS</th></tr></thead>
+                <tbody id="reservationTableBody"><tr><td colspan="7" class="table-state">Loading reservations…</td></tr></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <footer class="page-footer"><span>OmniStock Operations</span><span>Inventory reservation & allocation engine <i>·</i> 2026</span></footer>
+    </div>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>
